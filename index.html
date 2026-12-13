@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For you, Betuu</title>
+<meta name="claude:search" content="An interactive anime-style love story page. Two anime characters face each other, the girl reaches out to touch the boy's racing heartbeat, and hundreds of glowing hearts fill the screen. Then five romantic letters appear with a typing effect, along with a glowing couple picture and a music mute button. Dreamy pink and purple night sky.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=Quicksand:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--beat:1.25s;--rose:#ff7eb3;--blush:#ffd1e3;--orchid:#a66cff;--ink:#fff1f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{background:#150a2b;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100svh;overflow:hidden;font-family:'Quicksand',system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+body.scroll{overflow-x:hidden;overflow-y:auto}
+button{font:inherit}button:focus-visible{outline:2px solid var(--blush);outline-offset:3px}
+#bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 80% 8%,#ffb3d155,transparent 42%),radial-gradient(ellipse at 15% 92%,#a66cff55,transparent 52%),linear-gradient(170deg,#150a2b,#34124f 48%,#6d2a73 82%,#c4558a)}
+.moon{position:fixed;z-index:0;top:7vh;right:8vw;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7fb,#ffd1e3 60%,#f3a4c8);box-shadow:0 0 60px 20px #ffb3d155;animation:glowp 4s ease-in-out infinite alternate}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#snd{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:10;width:46px;height:46px;border-radius:50%;border:1px solid #ffb3d199;background:#2a114acc;color:#fff;font-size:1.2rem;cursor:pointer;backdrop-filter:blur(6px)}
+#scene{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1.3s ease}
+#scene.out{opacity:0}
+#scene svg{width:min(96vw,520px);max-height:70svh;overflow:visible;transform-origin:38% 62%;transition:transform 2.6s cubic-bezier(.2,.7,.2,1)}
+#hint{margin:4px 18px 0;text-align:center;font:italic 600 clamp(1.2rem,4.8vw,1.7rem)/1.3 'Cormorant Garamond',Georgia,serif;color:var(--blush);text-shadow:0 0 14px var(--rose);opacity:0;animation:fadein 1.6s 4s forwards}
+#scene.touched #hint{animation:none;opacity:0;transition:opacity .4s}
+.flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff 0,#ff9ec7aa 25%,transparent 62%)}
+.flash.go{animation:flash 1.5s ease-out}
+#bheart{transform-box:fill-box;transform-origin:center;animation:beat var(--beat) infinite ease-in-out}
+#aura{transform-box:fill-box;transform-origin:center;animation:beat var(--beat) infinite ease-in-out}
+.ring{fill:none;stroke:#ff7eb3;stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;animation:ring var(--beat) infinite ease-out}
+.ring.b{animation-delay:calc(var(--beat)*.3)}
+#hglow{opacity:0;transition:opacity .5s}
+#scene.touched #hglow{opacity:.9}
+#scene.touched .blush{fill:#ff5c9d;opacity:.85}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.45)}24%{transform:scale(1.05)}36%{transform:scale(1.3)}55%{transform:scale(1)}}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}80%,100%{transform:scale(3.6);opacity:0}}
+@keyframes fadein{to{opacity:1}}
+@keyframes glowp{from{filter:brightness(.9)}to{filter:brightness(1.25)}}
+@keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+@keyframes shine{0%{background-position:0 50%}100%{background-position:300% 50%}}
+@keyframes bob{0%,100%{transform:translate(-50%,-50%) translateY(0) scale(1);opacity:.5}50%{transform:translate(-50%,-50%) translateY(-12px) scale(1.25);opacity:1}}
+#story{position:relative;z-index:2;display:none;opacity:0;transition:opacity 1.6s;padding:72px 18px 80px}
+#story.on{display:block}#story.vis{opacity:1}
+h1{margin:0 0 34px;text-align:center;font:italic 700 clamp(2.3rem,10vw,3.8rem)/1.05 'Cormorant Garamond',Georgia,serif;color:var(--blush);text-shadow:0 0 22px var(--rose),0 0 50px #a66cff88}
+.photo{text-align:center;margin-bottom:30px}
+.frame{position:relative;width:min(76vw,330px);margin:0 auto 22px;padding:5px;border-radius:30px;background:linear-gradient(135deg,#ff7eb3,#c58bff,#ffd1e3,#ff7eb3);background-size:300% 300%;animation:shine 7s linear infinite;box-shadow:0 0 28px #ff7eb3bb,0 0 80px #a66cff77}
+.zoom{transform:scale(.6);opacity:0;transition:transform 2.2s cubic-bezier(.2,.8,.2,1),opacity 1.6s}
+.zoom.in{transform:scale(1);opacity:1}
+.ph{border-radius:26px;overflow:hidden;aspect-ratio:4/5;background:#241040}
+.ph svg,.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.spk{position:absolute;pointer-events:none;color:#ffb3d1;text-shadow:0 0 8px #ff7eb3;animation:bob 3s ease-in-out infinite}
+.pill{color:#fff;background:#ffffff1f;border:1px solid #ffb3d199;border-radius:99px;padding:10px 20px;cursor:pointer;backdrop-filter:blur(6px)}
+.letter{position:relative;max-width:640px;margin:52px auto;padding:30px 22px 22px;border-radius:30px;background:linear-gradient(160deg,#3b1a5acc,#26103f99);border:1px solid #ffb3d144;box-shadow:0 0 40px #ff7eb322,inset 0 0 30px #ffffff08;backdrop-filter:blur(6px);opacity:0;transform:translateY(24px);transition:opacity 1.2s,transform 1.2s;font:600 clamp(1.15rem,4.5vw,1.34rem)/1.75 'Cormorant Garamond',Georgia,serif;cursor:pointer}
+.letter.show{opacity:1;transform:none}
+.letter h2{margin:0 0 .7em;font:italic 700 clamp(1.8rem,7vw,2.3rem)/1.15 'Cormorant Garamond',Georgia,serif;color:var(--blush);text-shadow:0 0 16px var(--rose)}
+.letter p{margin:0 0 1.1em}
+.letter .r{color:transparent}
+.hrt{text-align:center;color:var(--rose);font-size:1.5rem;animation:glowp 2s infinite alternate}
+.end{text-align:center;margin-top:40px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="hp" d="M0 10C-24-2-12-22 0-9C12-22 24-2 0 10Z"/>
+<radialGradient id="au"><stop offset="0" stop-color="#ff7eb3" stop-opacity=".9"/><stop offset="1" stop-color="#ff7eb3" stop-opacity="0"/></radialGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1250"/><stop offset=".6" stop-color="#7a2f7e"/><stop offset="1" stop-color="#ff9ec7"/></linearGradient>
+<g id="boy">
+<path d="M136 226Q156 270 150 322L134 322Z" fill="#4a57c4"/><circle cx="142" cy="328" r="8" fill="#ffe3d3"/>
+<path d="M72 222Q105 208 140 222L146 332Q105 344 66 332Z" fill="#5b6bd6"/>
+<path d="M92 216L106 246L120 216Z" fill="#fff"/>
+<path d="M70 226Q54 270 58 322L74 322Q72 270 80 238Z" fill="#4a57c4"/><circle cx="66" cy="328" r="8" fill="#ffe3d3"/>
+<rect x="76" y="332" width="26" height="82" rx="8" fill="#2b2f5a"/><rect x="108" y="332" width="26" height="82" rx="8" fill="#2b2f5a"/>
+<ellipse cx="89" cy="416" rx="16" ry="7" fill="#fff"/><ellipse cx="121" cy="416" rx="16" ry="7" fill="#fff"/>
+<rect x="98" y="196" width="14" height="26" fill="#ffe3d3"/>
+<ellipse cx="105" cy="156" rx="38" ry="42" fill="#ffe3d3"/>
+<path d="M65 150Q62 104 105 100Q150 104 146 152Q138 128 124 122L110 138L98 120L82 134Q72 136 65 150Z" fill="#2a2347"/>
+<path d="M70 120L58 98L84 112ZM138 114L156 96L130 108Z" fill="#2a2347"/>
+<path d="M88 114Q104 106 120 112" stroke="#6a5ab8" stroke-width="3" fill="none" opacity=".7"/>
+<g class="eyes"><ellipse cx="91" cy="160" rx="8" ry="11" fill="#3b2d7a"/><ellipse cx="93" cy="161" rx="4.5" ry="7" fill="#1a1240"/><circle cx="94" cy="155" r="2.6" fill="#fff"/><circle cx="89" cy="166" r="1.3" fill="#fff"/>
+<ellipse cx="120" cy="160" rx="8" ry="11" fill="#3b2d7a"/><ellipse cx="122" cy="161" rx="4.5" ry="7" fill="#1a1240"/><circle cx="123" cy="155" r="2.6" fill="#fff"/><circle cx="118" cy="166" r="1.3" fill="#fff"/></g>
+<path d="M82 144Q91 140 99 144M111 144Q120 140 129 144" stroke="#2a2347" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<ellipse class="blush" cx="80" cy="176" rx="7" ry="4" fill="#ff8fb3" opacity=".55"/><ellipse class="blush" cx="130" cy="176" rx="7" ry="4" fill="#ff8fb3" opacity=".55"/>
+<path d="M99 182Q105 188 112 182" stroke="#c9566f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</g>
+<g id="girl">
+<path d="M252 150Q246 100 295 96Q344 100 338 150L346 300Q330 330 312 318L312 220L278 220L278 318Q258 330 244 300Z" fill="#e87fb1"/>
+<path d="M318 232Q338 275 334 324L320 324Q320 275 310 244Z" fill="#ff86b8"/><circle cx="327" cy="330" r="7.5" fill="#ffe3d3"/>
+<path d="M274 222Q295 212 316 222L326 262Q338 330 346 398Q295 410 244 398Q252 330 264 262Z" fill="#ff9ec7"/>
+<path d="M250 392Q295 404 340 392" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
+<path d="M280 220L295 246L310 220Z" fill="#fff"/><path d="M295 250L280 242L280 258ZM295 250L310 242L310 258Z" fill="#ff5c9d"/><circle cx="295" cy="250" r="4" fill="#ff3f8a"/>
+<rect x="272" y="398" width="14" height="18" fill="#ffe3d3"/><rect x="304" y="398" width="14" height="18" fill="#ffe3d3"/>
+<ellipse cx="279" cy="420" rx="11" ry="6" fill="#8a4fd0"/><ellipse cx="311" cy="420" rx="11" ry="6" fill="#8a4fd0"/>
+<rect x="288" y="196" width="14" height="26" fill="#ffe3d3"/>
+<ellipse cx="295" cy="156" rx="38" ry="42" fill="#ffe3d3"/>
+<path d="M255 156Q250 106 295 102Q340 106 335 156Q328 130 312 124Q300 140 290 124Q272 134 266 146Q258 150 255 156Z" fill="#f6a0c8"/>
+<path d="M255 150Q250 200 262 230L270 226Q262 190 268 152ZM335 150Q340 200 328 230L320 226Q328 190 322 152Z" fill="#f6a0c8"/>
+<path d="M272 112Q295 100 320 112" stroke="#ffd1e3" stroke-width="3" fill="none" opacity=".8"/>
+<path d="M330 120L346 110L346 130ZM330 120L314 110L314 130Z" fill="#a66cff"/><circle cx="330" cy="120" r="4" fill="#7d4fe0"/>
+<g class="eyes"><ellipse cx="281" cy="160" rx="8.5" ry="12" fill="#6b3cc2"/><ellipse cx="279" cy="161" rx="4.5" ry="7" fill="#2a1060"/><circle cx="278" cy="155" r="3" fill="#fff"/><circle cx="284" cy="167" r="1.5" fill="#fff"/>
+<ellipse cx="309" cy="160" rx="8.5" ry="12" fill="#6b3cc2"/><ellipse cx="307" cy="161" rx="4.5" ry="7" fill="#2a1060"/><circle cx="306" cy="155" r="3" fill="#fff"/><circle cx="312" cy="167" r="1.5" fill="#fff"/></g>
+<path d="M271 151Q281 145 291 151M299 151Q309 145 319 151" stroke="#4a2a8a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse class="blush" cx="270" cy="177" rx="7" ry="4" fill="#ff8fb3" opacity=".6"/><ellipse class="blush" cx="320" cy="177" rx="7" ry="4" fill="#ff8fb3" opacity=".6"/>
+<path d="M289 182Q295 189 302 182" stroke="#c9566f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</g>
+</defs></svg>
+
+<div id="bg"></div><div class="moon"></div><canvas id="fx"></canvas>
+<button id="snd" aria-label="Play music" title="Music">🔇</button>
+<div class="flash" id="flash"></div>
+
+<div id="scene">
+<svg viewBox="-10 0 320 440" role="img" aria-label="An anime girl slowly reaching to touch an anime boy's chest">
+<ellipse cx="150" cy="424" rx="140" ry="14" fill="#ff7eb3" opacity=".25"/>
+<g id="bw"><use href="#boy"/></g><g id="gw"><use href="#girl" transform="translate(-100 0)"/></g>
+<polyline id="arm" points="" fill="none" stroke="#ffe3d3" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<circle id="sl" cx="176" cy="240" r="12" fill="#ff9ec7"/>
+<circle id="hglow" r="20" fill="url(#au)"/><circle id="hand" r="8.5" fill="#ffe3d3"/>
+<g id="hw" transform="translate(112 262)"><circle id="aura" r="16" fill="url(#au)"/><circle class="ring" r="12"/><circle class="ring b" r="12"/>
+<g id="bheart"><use href="#hp" transform="scale(.85)" fill="#ff4f8f"/></g></g>
+</svg>
+<div id="hint">Someone wants to touch your heart...</div>
+</div>
+
+<div id="story">
+<h1>For you, Betuu</h1>
+<section class="photo">
+<div class="frame zoom"><div class="ph">
+<svg viewBox="70 70 260 325" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Anime couple under the moon">
+<rect x="70" y="70" width="260" height="325" fill="url(#sky)"/>
+<circle cx="288" cy="112" r="34" fill="#ffb3d1" opacity=".25"/><circle cx="288" cy="112" r="22" fill="#ffe9f3"/>
+<g fill="#fff" opacity=".8"><circle cx="100" cy="95" r="1.6"/><circle cx="140" cy="120" r="1.2"/><circle cx="235" cy="88" r="1.6"/><circle cx="90" cy="180" r="1.2"/><circle cx="315" cy="190" r="1.4"/></g>
+<use href="#hp" transform="translate(200 98) scale(1.6)" fill="#ff7eb3"/><use href="#hp" transform="translate(120 130) scale(.8)" fill="#ffc2de"/><use href="#hp" transform="translate(290 170) scale(.9)" fill="#c58bff"/>
+<use href="#boy" transform="translate(48 0)"/><use href="#girl" transform="translate(-48 0)"/>
+<polyline points="228,240 212,298 169,264" fill="none" stroke="#ffe3d3" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="228" cy="240" r="12" fill="#ff9ec7"/>
+<use href="#hp" transform="translate(158 262) scale(.8)" fill="#ff4f8f"/><circle cx="170" cy="264" r="8.5" fill="#ffe3d3"/>
+</svg></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+</section>
+<main id="letters"></main>
+<div class="end"><button class="pill" id="again">Watch the beginning again</button></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+/* ---------- hearts canvas ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);let W,H;
+function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr}
+addEventListener('resize',size);size();
+function heart(c){const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d');g.shadowColor=c;g.shadowBlur=10;g.fillStyle=c;g.translate(32,33);g.beginPath();g.moveTo(0,10);g.bezierCurveTo(-24,-2,-12,-22,0,-9);g.bezierCurveTo(12,-22,24,-2,0,10);g.fill();return k}
+const SP=['#ff7eb3','#ff9ec7','#ffc2de','#c58bff','#a66cff','#ff5c9d'].map(heart);
+const DU=(()=>{const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,16);r.addColorStop(0,'#fff');r.addColorStop(1,'#ffd1e300');g.fillStyle=r;g.fillRect(0,0,64,64);return k})();
+const ps=[],rnd=Math.random;
+function mk(o){const p=Object.assign({x:rnd()*W,y:rnd()*H,ex:0,ey:0,vy:.3+rnd()*.9,s:.4+rnd()*.9,r:(rnd()-.5)*.6,vr:(rnd()-.5)*.01,a:0,ta:.35+rnd()*.6,k:SP[rnd()*SP.length|0],ph:rnd()*6.28,life:0},o);ps.push(p);return p}
+for(let i=0;i<22;i++)mk({s:.3+rnd()*.4,ta:.25+rnd()*.25,vy:.2+rnd()*.5});
+for(let i=0;i<50;i++)mk({k:DU,dust:1,s:.15+rnd()*.4,vy:-(.05+rnd()*.25)});
+function burst(x,y){const n=Math.min(340,Math.max(160,W/2.6|0)),m=Math.max(W,H)/28;for(let i=0;i<n;i++){const a=rnd()*6.283,sp=4+rnd()*m,sc=rnd()<.45;mk({x:sc?rnd()*W:x,y:sc?rnd()*H:y,ex:sc?0:Math.cos(a)*sp,ey:sc?0:Math.sin(a)*sp,s:.45+rnd()*1.1})}}
+function frame(t){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
+for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.ex*=.955;p.ey*=.955;p.x+=p.ex+Math.sin(t*.0012+p.ph)*.35;p.y+=p.ey+p.vy;p.r+=p.vr;
+if(p.life&&--p.life<1){ps.splice(i,1);continue}
+let ta=p.ta;if(p.life&&p.life<40)ta=0;if(p.dust)ta=.15+.6*Math.abs(Math.sin(t*.002+p.ph));p.a+=(ta-p.a)*.06;
+if(p.vy>0&&p.y>H+40){p.y=-40;p.x=rnd()*W;p.ex=p.ey=0}else if(p.vy<0&&!p.life&&p.y<-40){p.y=H+40;p.x=rnd()*W}
+if(p.a<.01)continue;cx.globalAlpha=p.a;const c=Math.cos(p.r)*p.s*dpr,s=Math.sin(p.r)*p.s*dpr;cx.setTransform(c,s,-s,c,p.x*dpr,p.y*dpr);cx.drawImage(p.k,-32,-32)}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function pop(x,y,n){for(let i=0;i<n;i++)mk({x,y,ex:(rnd()-.5)*5,ey:-2-rnd()*3,vy:-.3,life:110,s:.4+rnd()*.6,ta:.9})}
+let lastM=0;
+addEventListener('pointerdown',e=>{if(!e.target.closest('button'))pop(e.clientX,e.clientY,8)});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.timeStamp-lastM>70){lastM=e.timeStamp;pop(e.clientX,e.clientY,1)}});
+
+/* ---------- music (Web Audio, no files needed) ---------- */
+let ac,mg,lp,dl,on=false,started=false,ci=0;const snd=$('#snd');
+const CH=[[130.81,164.81,196,261.63],[98,123.47,146.83,196],[110,130.81,164.81,220],[87.31,110,130.81,174.61]];
+function nt(f,t,d,ty,g,wet){const o=ac.createOscillator(),e=ac.createGain();o.type=ty;o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+Math.min(.1,d/4));e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(lp);if(wet)e.connect(dl);o.start(t);o.stop(t+d+.05)}
+function bar(){const t=ac.currentTime+.05,c=CH[ci++%4];c.slice(0,3).forEach(f=>nt(f,t,3.6,'triangle',.07));[1,2,3,2,1,2,3,2].forEach((n,k)=>nt(c[n]*2,t+k*.4,1.3,'sine',.07,1))}
+function startAudio(){if(started)return;started=true;try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=0;mg.connect(ac.destination);lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.connect(mg);dl=ac.createDelay(1);dl.delayTime.value=.42;const fb=ac.createGain();fb.gain.value=.4;dl.connect(fb);fb.connect(dl);dl.connect(lp);ac.resume();bar();setInterval(bar,3200);mg.gain.setTargetAtTime(.8,ac.currentTime,.8);on=true;ui()}catch(e){started=false}}
+function ui(){snd.textContent=on?'🔊':'🔇';snd.setAttribute('aria-label',on?'Mute music':'Play music')}
+snd.onclick=()=>{if(!started){startAudio();return}on=!on;mg.gain.setTargetAtTime(on?.8:0,ac.currentTime,.15);ui()};
+addEventListener('click',e=>{if(!started&&!e.target.closest('#snd'))startAudio()});
+
+/* ---------- opening scene ---------- */
+const arm=$('#arm'),hand=$('#hand'),hg=$('#hglow'),S=[176,240],A=46,root=document.documentElement;
+function pose(t){const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,hx=150+(128-150)*e,hy=300+(262-300)*e-Math.sin(e*Math.PI)*10;
+const dx=hx-S[0],dy=hy-S[1],L=Math.hypot(dx,dy),d=Math.min(L,2*A-.5),ux=dx/L,uy=dy/L,a=d/2,h=Math.sqrt(A*A-a*a),ex=S[0]+ux*a+uy*h,ey=S[1]+uy*a-ux*h,px=S[0]+ux*d,py=S[1]+uy*d;
+arm.setAttribute('points',`${S[0]},${S[1]} ${ex},${ey} ${px},${py}`);hand.setAttribute('cx',px);hand.setAttribute('cy',py);hg.setAttribute('cx',px);hg.setAttribute('cy',py)}
+pose(0);
+let done=false,st=performance.now(),lastB=0;
+function loop(now){if(done)return;const e=(now-st)/1000;pose(Math.min(Math.max((e-1.4)/5.6,0),1));
+if(now-lastB>180){lastB=now;root.style.setProperty('--beat',(1.25-.8*Math.min(e/7,1)).toFixed(3)+'s')}
+if(e>=7){touch();return}requestAnimationFrame(loop)}
+const bw=$('#bw'),gw=$('#gw'),hw=$('#hw'),sl=$('#sl'),svgS=$('#scene svg'),sc0=$('#scene');
+const ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mx=(a,b,t)=>a+(b-a)*t;
+const TOUCH=8.6,HOLD0=TOUCH+1.9,HOLD1=HOLD0+1.6,OUT=HOLD1+1.2;
+function ik(hx,hy,sx,sy){const dx=hx-sx,dy=hy-sy,L=Math.hypot(dx,dy),d=Math.min(L,2*A-.5),ux=dx/L,uy=dy/L,a=d/2,h=Math.sqrt(A*A-a*a),ex=sx+ux*a+uy*h,ey=sy+uy*a-ux*h,px=sx+ux*d,py=sy+uy*d;arm.setAttribute('points',`${sx},${sy} ${ex},${ey} ${px},${py}`);[hand,hg].forEach(el=>{el.setAttribute('cx',px);el.setAttribute('cy',py)});sl.setAttribute('cx',sx);sl.setAttribute('cy',sy)}
+let T0=performance.now(),fl=0,lb=0;
+function run(now){const e=(now-T0)/1000,en=ez(cl(e/2.4)),cs=ez(cl((e-2.7)/1.5)),bx=mx(mx(-190,-50,en),0,cs),gx=mx(mx(190,70,en),0,cs);
+bw.setAttribute('transform',`translate(${bx} 0)`);gw.setAttribute('transform',`translate(${gx} 0)`);hw.setAttribute('transform',`translate(${112+bx} 262)`);
+let hx,hy;if(e<TOUCH){const t=ez(cl((e-4.6)/4));hx=mx(150+gx,128,t);hy=mx(300,262,t)-Math.sin(t*Math.PI)*10}else{const u=ez(cl((e-HOLD0)/1.6));hx=mx(128,146,u);hy=mx(262,322,u)}
+ik(hx,hy,176+gx,240);
+if(e<TOUCH&&now-lb>180){lb=now;root.style.setProperty('--beat',(1.25-.8*cl((e-3.5)/5.1)).toFixed(3)+'s')}
+if(e>=TOUCH&&fl<1){fl=1;sc0.classList.add('touched');root.style.setProperty('--beat','.4s');svgS.style.transform='scale(1.45)';const r=$('#bheart').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,f=$('#flash');f.style.setProperty('--fx',x+'px');f.style.setProperty('--fy',y+'px');f.classList.add('go');burst(x,y)}
+if(e>=HOLD1&&fl<2){fl=2;const r=hand.getBoundingClientRect();pop(r.left+r.width/2,r.top,28)}
+if(e>=OUT&&fl<3){fl=3;sc0.classList.add('out');setTimeout(finish,1400);return}
+requestAnimationFrame(run)}
+function finish(){sc0.style.display='none';const st=$('#story');st.classList.add('on');document.body.classList.add('scroll');scrollTo(0,0);requestAnimationFrame(()=>requestAnimationFrame(()=>{st.classList.add('vis');reveal()}))}
+requestAnimationFrame(run);
+function touch(){if(done)return;done=true;pose(1);const sc=$('#scene');sc.classList.add('touched');root.style.setProperty('--beat','.4s');
+const r=$('#bheart').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,f=$('#flash');
+f.style.setProperty('--fx',x+'px');f.style.setProperty('--fy',y+'px');f.classList.add('go');burst(x,y);
+setTimeout(()=>sc.classList.add('out'),2000);
+setTimeout(()=>{sc.style.display='none';const st=$('#story');st.classList.add('on');document.body.classList.add('scroll');scrollTo(0,0);requestAnimationFrame(()=>requestAnimationFrame(()=>{st.classList.add('vis');reveal()}))},3300)}
+
+/* ---------- the letters (text kept exactly as written) ---------- */
+const B=["I need to be honest with you about something. I'm scared sometimes. Scared of losing you. Scared of not being enough. Scared that this beautiful thing we have could somehow slip through my fingers.",
+"I know it might seem strange – someone who professes such love also admitting to such fear. But the truth is, the more you love someone, the more terrifying the thought of losing them becomes.",
+"I'm scared of the distance between us, worried that time and space might somehow dilute what we have. I'm scared of my own imperfections, afraid that one day you'll see all my flaws and wonder why you ever loved me.",
+"I'm scared of the future and its uncertainties. What if life takes us in different directions? What if circumstances beyond our control pull us apart? What if I can't give you the life you deserve?",
+"But here's what I've learned about fear and love – they can coexist. Being scared doesn't mean I love you any less. If anything, it means I love you so much that the thought of losing you is unbearable.",
+"Instead of letting fear control me, I'm choosing to use it as motivation. To love you harder, to try my best and to keep becoming someone who makes you feel loved, valued and appreciated."];
+const L=[
+["My dearest Betuu,",
+"Sometimes I wonder how two people can feel so connected, even in the smallest things. It's like there's a part of me that understands you without needing everything to be explained. I don't know how to describe it, but with you, something just feels different. It's not only about loving you or missing you; it's about the comfort of knowing someone who feels so familiar, someone whose little habits, random thoughts, silly talks and even quiet moments become so precious to me.",
+"Betuuu, when I call you my soulmate, I don't just mean that I love you. I mean that I see something in you that I want to keep knowing for the rest of my life. I want to discover all those little things about you that even you might not notice. I want to know what makes you genuinely happy, what stays on your mind, what dreams you secretly wish to fulfil and what little things make your day better. I don't want to love only the parts of you that are easy to understand; I want to understand you even on days when you cannot find the right words for your feelings.",
+"Sometimes, I feel like I could talk to you about the most random things for hours and still have something left to say. And that's what makes you so special to me. I never feel like I have to be someone else around you. I can share my silly thoughts, my fears, my happiness and all those little things that I usually keep to myself.",
+"I don't know how people find their soulmates, or whether there's really some explanation for it. All I know is that meeting you has given that word a meaning in my life. You are someone I don't just want to love from a distance; I want to understand, appreciate and keep making beautiful memories with. I want us to keep learning about each other, even after knowing so much.",
+"And Betuuu, if I ever have to explain what a soulmate means to me, I won't need a beautiful definition. I'll simply think of you. Because somehow, out of all the people I could have met, you're the person my heart feels so connected to. I love you, my little girl. ❤️"],
+["My beloved Betuu, I hope you always know how precious you are to me. There is something so beautiful about having you in my life, something that I cannot fully explain in words. I love the little things about you, the way you talk, the way you express yourself, your silly moments, your random conversations and even those tiny things you probably don't realise I notice. You don't have to do anything special to make me happy; just being yourself is enough. I want you to feel comfortable sharing every little thought with me, whether it's something that makes you happy or something that's bothering you. I never want you to feel that you have to hide any part of yourself around me. You are precious to me exactly as you are, and I hope my love always gives you a little more peace, happiness and a reason to smile...."],
+["My forever love Betuu, when I think about the future, I don't just imagine beautiful moments or perfect days. I imagine all those ordinary little moments with you that slowly become our favourite memories. I imagine random conversations, laughing over silly things, supporting each other on difficult days and finding happiness even in the simplest parts of life. I don't expect every day to be perfect because I know we are both human and sometimes things won't go as planned. But I want us to keep understanding each other, keep communicating and never stop making efforts for this beautiful bond. I want to grow with you, learn more about you with every passing day and create a lifetime of memories that we can look back on with happiness. No matter how much time passes, I hope we never lose the sweetness of what we have today."],
+["My dearest Betuu, sometimes I wish you could see yourself through my eyes, just for a moment, so you could understand how special you really are to me. Maybe then you would realise why even the smallest message from you can make an ordinary day feel so much better. I don't love you only when you're happy, talkative or in a good mood. I want to understand you on the quiet days too, when you don't feel like explaining anything or when you simply need someone who listens without judging you. You never have to earn my affection by being perfect or constantly making me happy. I want you to feel valued even in your most ordinary moments. And if there's one thing I wish you never forget, it's that you deserve gentle words, genuine efforts and a love in which you can always be yourself. I love you, Betuu, and there are still so many beautiful little ways in which I want to show you that. ❤️"],
+["Betuuu, I genuinely want to treat you in a way that makes you feel how special you are to me. I want to make you happier than you have ever imagined, and honestly, I know I'm not able to do everything I wish to do for you right now, but I'm going to learn. I want to get better at loving you, understanding you and making you feel special in all those little ways. As long as I'm by your side, I want to give you all the little things your heart wishes for, whether it's handwritten letters, cute little gifts, long passages, or just something unexpected that brings a smile to your face. I want to put my efforts into making you feel loved, not just through my words but through the things I do.",
+"Because Betuuu, you're not just someone I love, you're someone whose happiness genuinely matters to me. Whenever you smile, there's something about it that makes me feel so happy too. I never want you to question whether you're loved, cared for or important to me. I know I'm not perfect, and there are still so many things I need to learn, but I want to become better at them. I want to understand even the feelings you struggle to explain, listen to you without judging you and make you feel comfortable being yourself around me. And one thing I really hope is that someday, when you think about the way someone has loved you, you feel that you received the kind of love you always deserved. I want to become that person in your life, Betuuu. Not just someone who says beautiful things, but someone whose little efforts make you feel them every single day. I love you so much, my little girl. ❤️"]];
+const box=$('#letters'),TT=['You Are My Soulmate','','My Forever Love Betuu','My Dearest Betuu'];
+L.forEach((ps,i)=>{const d=document.createElement('article');d.className='letter';
+d.innerHTML=(TT[i]?'<h2>'+TT[i]+'</h2>':'')+ps.map(()=>'<p><span class="t"></span><span class="r"></span></p>').join('')+'<div class="hrt">♥</div>';
+const els=[...d.querySelectorAll('p')];els.forEach((p,j)=>p.lastChild.textContent=ps[j]);
+d._ps=ps;d._els=els;d._pos=0;d._tot=ps.reduce((a,b)=>a+b.length,0);d.title='Tap to show the whole letter';
+d.onclick=()=>{d._pos=d._tot;paint(d)};box.appendChild(d)});
+function paint(d){let o=0;d._ps.forEach((s,j)=>{const n=Math.max(0,Math.min(s.length,d._pos-o));o+=s.length;const p=d._els[j];if(p._n!==n){p._n=n;p.firstChild.textContent=s.slice(0,n);p.lastChild.textContent=s.slice(n)}})}
+function typeIt(d){const iv=setInterval(()=>{d._pos+=3;paint(d);if(d._pos>=d._tot){clearInterval(iv);paint(d)}},18)}
+function reveal(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const t=e.target;if(t.classList.contains('frame')){t.classList.add('in');return}t.classList.add('show');setTimeout(()=>typeIt(t),700)}),{threshold:.18});
+document.querySelectorAll('.frame').forEach(f=>io.observe(f));document.querySelectorAll('.letter').forEach(l=>io.observe(l))}
+
+/* ---------- photo extras ---------- */
+const f1=$('.frame'),frs=[f1,f1.cloneNode(true)];let cur=0;
+const bs=frs.map((f,i)=>{const b=document.createElement('button');b.className='pill';b.textContent='Add photo '+(i+1)+' ♡';b.style.cssText='display:none';b.onclick=()=>{cur=i;$('#file').click()};return b});
+f1.after(bs[0]);bs[0].after(frs[1]);frs[1].after(bs[1]);
+frs.forEach(fr=>{for(let i=0;i<16;i++){const s=document.createElement('span');s.className='spk';s.textContent=i%3?'♥':'✦';const a=i/16*6.283;s.style.cssText=`left:${50+57*Math.cos(a)}%;top:${50+55*Math.sin(a)}%;font-size:${10+rnd()*14}px;animation-delay:${-rnd()*3}s`;fr.appendChild(s)}});
+function setPh(i,src){const im=new Image();im.alt='Our photo '+(i+1);im.referrerPolicy='no-referrer';im.src=src;frs[i].querySelector('.ph').replaceChildren(im)}
+frs.forEach((_,i)=>{try{const d=localStorage.getItem('ph'+i);if(d)setPh(i,d)}catch(_){}});
+const URLS=['https://i.ibb.co/kszSp4Tz/Snapchat-295816372.jpg','https://i.ibb.co/Lm1jkTb/Snapchat-1579159820.jpg'];
+URLS.forEach((u,i)=>{frs[i].querySelector('.ph').innerHTML='<img src="'+u+'" alt="Our photo '+(i+1)+'" referrerpolicy="no-referrer">'});
+
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=cur,im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.85);setPh(i,d);try{localStorage.setItem('ph'+i,d)}catch(_){}};im.src=URL.createObjectURL(f)};
+$('#again').onclick=()=>location.reload();
+</script>
+</body>
+</html>
